@@ -102,7 +102,7 @@ async function verificar(): Promise<Item[]> {
   });
   if (u.error) return itens;
 
-  const t = await admin.from("perfis").select("id", { head: true, count: "exact" });
+  const t = await admin.from("perfis").select("id", { count: "exact" }).limit(1);
   itens.push({
     ok: !t.error,
     titulo: "Tabela de perfis (SQL da Etapa 1)",
@@ -112,7 +112,7 @@ async function verificar(): Promise<Item[]> {
   });
 
   for (const [tabela, nome] of [["clientes", "Tabela de clientes"], ["ensaios", "Tabela de ensaios"]] as const) {
-    const r = await admin.from(tabela).select("id", { head: true, count: "exact" });
+    const r = await admin.from(tabela).select("id").limit(1);
     itens.push({
       ok: !r.error,
       titulo: `${nome} (SQL da Etapa 2)`,
