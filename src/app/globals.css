@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Identidade visual do Enquadra: papel fotográfico (creme) + terracota */
+@theme {
+  --color-papel: #faf6f0;
+  --color-papel-escuro: #f1eae0;
+  --color-superficie: #ffffff;
+  --color-tinta: #2a2320;
+  --color-tinta-suave: #6f635a;
+  --color-borda: #e6dccf;
+  --color-terracota: #b4532f;
+  --color-terracota-escuro: #933f20;
+  --color-terracota-claro: #f6e3d9;
+  --color-sucesso: #2f6b4f;
+  --color-sucesso-claro: #e2f0e8;
+  --color-erro: #a8322b;
+  --color-erro-claro: #f9e1de;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-cartao: 1.25rem;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-terracota-claro);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracota);
+  outline-offset: 2px;
+}
