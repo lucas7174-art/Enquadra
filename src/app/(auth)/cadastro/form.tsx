@@ -30,7 +30,17 @@ export function FormCadastro() {
 
   return (
     <form action={acao} className="mt-6 flex flex-col gap-4" noValidate>
-      {estado.erro ? <Alerta tipo="erro">{estado.erro}</Alerta> : null}
+      {estado.erro ? (
+        <>
+          <Alerta tipo="erro">{estado.erro}</Alerta>
+          <p className="-mt-1 text-sm text-tinta-suave">
+            Não confirmou o e-mail ainda?{" "}
+            <Link href="/reenviar-confirmacao" className="font-semibold text-terracota hover:underline">
+              Reenviar confirmação
+            </Link>
+          </p>
+        </>
+      ) : null}
       <Campo
         rotulo="Seu nome"
         name="nome"

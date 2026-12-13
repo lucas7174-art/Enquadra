@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const ROTAS_PROTEGIDAS = ["/painel", "/redefinir-senha"];
-const ROTAS_SO_VISITANTE = ["/entrar", "/cadastro", "/recuperar-senha"];
+const ROTAS_SO_VISITANTE = ["/entrar", "/cadastro", "/recuperar-senha", "/reenviar-confirmacao"];
 
 function comeca(path: string, rotas: string[]) {
   return rotas.some((r) => path === r || path.startsWith(`${r}/`));
@@ -10,6 +10,15 @@ function comeca(path: string, rotas: string[]) {
 
 /** Renova a sessão do Supabase a cada navegação e protege as rotas do painel. */
 export async function updateSession(request: NextRequest) {
+  // O Supabase devolve links vencidos/inválidos com ?error_code=... em qualquer página.
+  const { pathname, searchParams } = request.nextUrl;
+  if (searchParams.has("error_code") && !pathname.startsWith("/auth/")) {
+    const u = request.nextUrl.clone();
+    u.pathname = "/entrar";
+    u.search = "?erro=link-invalido";
+    return NextResponse.redirect(u);
+  }
+
   const bruto = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   let url = bruto;
   try {

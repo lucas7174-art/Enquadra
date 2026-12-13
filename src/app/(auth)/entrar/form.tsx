@@ -14,12 +14,17 @@ export function FormEntrar({
   aviso,
 }: {
   voltar: string;
-  aviso?: { tipo: "erro" | "info"; texto: string };
+  aviso?: { tipo: "erro" | "info"; texto: string; reenviar?: boolean };
 }) {
   const [estado, acao] = useActionState<EstadoForm, FormData>(entrar, {});
   return (
     <form action={acao} className="mt-6 flex flex-col gap-4" noValidate>
       {estado.erro ? <Alerta tipo="erro">{estado.erro}</Alerta> : aviso ? <Alerta tipo={aviso.tipo}>{aviso.texto}</Alerta> : null}
+      {estado.codigo === "email_not_confirmed" || aviso?.reenviar ? (
+        <Link href="/reenviar-confirmacao" className="-mt-1 text-sm font-semibold text-terracota hover:underline">
+          Reenviar e-mail de confirmação
+        </Link>
+      ) : null}
       <input type="hidden" name="voltar" value={voltar} />
       <Campo
         rotulo="E-mail"

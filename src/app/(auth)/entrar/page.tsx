@@ -3,10 +3,12 @@ import { FormEntrar } from "./form";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-const AVISOS: Record<string, { tipo: "erro" | "info"; texto: string }> = {
+const AVISOS: Record<string, { tipo: "erro" | "info"; texto: string; reenviar?: boolean }> = {
   "link-invalido": {
     tipo: "erro",
-    texto: "Este link é inválido ou já expirou. Entre com sua senha ou peça um novo link.",
+    texto:
+      "Este link é inválido, já foi usado ou expirou. Se sua conta já foi confirmada, é só entrar. Se não, peça um novo e-mail de confirmação.",
+    reenviar: true,
   },
   "outro-navegador": {
     tipo: "info",

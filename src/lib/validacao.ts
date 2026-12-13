@@ -71,6 +71,7 @@ export function errosPorCampo(error: z.ZodError): Record<string, string> {
 
 export type EstadoForm = {
   erro?: string;
+  codigo?: string;
   sucesso?: string;
   campos?: Record<string, string>;
   valores?: Record<string, string>;
