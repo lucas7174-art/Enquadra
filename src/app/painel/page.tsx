@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Alerta } from "@/components/ui/alerta";
 import { classesBotao } from "@/components/ui/estilos-botao";
+import { Vazio } from "@/components/cabecalho";
+import { ItemEnsaio } from "@/components/item-ensaio";
 import { obterPerfil } from "@/lib/auth";
+import { contarPorStatus, listarEnsaios } from "@/lib/dados";
+import { STATUS, LISTA_STATUS, hojeISO } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Painel" };
 
@@ -23,7 +27,11 @@ function saudacao() {
 export default async function PainelPage({ searchParams }: PageProps<"/painel">) {
   const sp = await searchParams;
   const aviso = typeof sp.aviso === "string" ? AVISOS[sp.aviso] : undefined;
-  const perfil = await obterPerfil();
+  const [perfil, contagem, proximos] = await Promise.all([
+    obterPerfil(),
+    contarPorStatus(),
+    listarEnsaios({ de: hojeISO(), ordem: "asc", limite: 5 }),
+  ]);
   const primeiroNome = perfil.nome.split(" ")[0];
 
   const passos = [
@@ -76,9 +84,38 @@ export default async function PainelPage({ searchParams }: PageProps<"/painel">)
             Completar perfil
           </Link>
         </section>
-      ) : (
-        <Alerta tipo="sucesso">Seu perfil está completo. Tudo pronto para os próximos passos!</Alerta>
-      )}
+      ) : null}
+
+      <section className="grid grid-cols-3 gap-2 sm:gap-4">
+        {LISTA_STATUS.map((s) => (
+          <Link
+            key={s}
+            href={`/painel/agenda?status=${s}&periodo=todos`}
+            className="rounded-cartao border border-borda bg-superficie p-4 transition hover:border-terracota/40 sm:p-5"
+          >
+            <p className="font-display text-3xl font-semibold">{contagem[s]}</p>
+            <p className="mt-1 text-sm text-tinta-suave">{STATUS[s].rotulo}{contagem[s] === 1 ? "" : "s"}</p>
+          </Link>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="font-display text-xl font-semibold">Próximos ensaios</h2>
+          <Link href="/painel/agenda" className="text-sm font-semibold text-terracota hover:underline">Ver agenda</Link>
+        </div>
+        {proximos.length ? (
+          <ul className="flex flex-col gap-2">
+            {proximos.map((e) => <ItemEnsaio key={e.id} e={e} />)}
+          </ul>
+        ) : (
+          <Vazio
+            titulo="Nada agendado por enquanto"
+            texto="Cadastre um cliente e agende o próximo ensaio."
+            acao={<Link href="/painel/ensaios/novo" className={classesBotao("primario")}>Agendar ensaio</Link>}
+          />
+        )}
+      </section>
     </div>
   );
 }

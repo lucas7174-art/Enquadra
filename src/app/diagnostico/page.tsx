@@ -111,6 +111,15 @@ async function verificar(): Promise<Item[]> {
       : `Encontrada (${t.count ?? 0} perfil(is) cadastrado(s)).`,
   });
 
+  for (const [tabela, nome] of [["clientes", "Tabela de clientes"], ["ensaios", "Tabela de ensaios"]] as const) {
+    const r = await admin.from(tabela).select("id", { head: true, count: "exact" });
+    itens.push({
+      ok: !r.error,
+      titulo: `${nome} (SQL da Etapa 2)`,
+      detalhe: r.error ? "Não encontrada. Rode o SQL da Etapa 2 no SQL Editor do Supabase." : "Encontrada.",
+    });
+  }
+
   const b = await admin.storage.getBucket("logos");
   itens.push({
     ok: !b.error,

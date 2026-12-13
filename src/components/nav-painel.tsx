@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 // Novas seções entram aqui conforme forem construídas (clientes, ensaios…).
-const ITENS = [
+const ITENS: { href: string; rotulo: string; tambem?: string }[] = [
   { href: "/painel", rotulo: "Início" },
+  { href: "/painel/agenda", rotulo: "Agenda", tambem: "/painel/ensaios" },
+  { href: "/painel/clientes", rotulo: "Clientes" },
   { href: "/painel/perfil", rotulo: "Perfil" },
 ];
 
@@ -15,7 +17,10 @@ export function NavPainel() {
     <nav className="mx-auto max-w-5xl overflow-x-auto px-2 sm:px-4" aria-label="Seções do painel">
       <ul className="flex gap-1">
         {ITENS.map((item) => {
-          const ativo = item.href === "/painel" ? path === "/painel" : path.startsWith(item.href);
+          const ativo =
+            item.href === "/painel"
+              ? path === "/painel"
+              : path.startsWith(item.href) || (item.tambem ? path.startsWith(item.tambem) : false);
           return (
             <li key={item.href}>
               <Link
