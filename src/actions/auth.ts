@@ -1,5 +1,6 @@
 "use server";
 
+import { protegido } from "@/lib/acao-segura";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { traduzirErroAuth } from "@/lib/erros";
@@ -19,6 +20,10 @@ function texto(fd: FormData, campo: string) {
 }
 
 export async function cadastrar(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("cadastrar", () => _cadastrar(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _cadastrar(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const bruto = {
     nome: texto(fd, "nome"),
     email: texto(fd, "email"),
@@ -59,6 +64,10 @@ export async function cadastrar(_: EstadoForm, fd: FormData): Promise<EstadoForm
 }
 
 export async function entrar(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("entrar", () => _entrar(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _entrar(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const bruto = { email: texto(fd, "email"), senha: texto(fd, "senha") };
   const valores = { email: bruto.email };
   const r = entrarSchema.safeParse(bruto);
@@ -75,6 +84,10 @@ export async function entrar(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
 }
 
 export async function recuperarSenha(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("recuperarSenha", () => _recuperarSenha(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _recuperarSenha(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const bruto = { email: texto(fd, "email") };
   const r = recuperarSchema.safeParse(bruto);
   if (!r.success) return { campos: errosPorCampo(r.error), valores: bruto };
@@ -96,6 +109,10 @@ export async function recuperarSenha(_: EstadoForm, fd: FormData): Promise<Estad
 }
 
 export async function redefinirSenha(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("redefinirSenha", () => _redefinirSenha(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _redefinirSenha(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const r = redefinirSchema.safeParse({
     senha: texto(fd, "senha"),
     confirmacao: texto(fd, "confirmacao"),
@@ -115,7 +132,11 @@ export async function redefinirSenha(_: EstadoForm, fd: FormData): Promise<Estad
 }
 
 export async function sair() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  try {
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+  } catch (e) {
+    console.error("[acao:sair]", e);
+  }
   redirect("/entrar");
 }

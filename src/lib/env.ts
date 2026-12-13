@@ -1,8 +1,9 @@
 import "server-only";
+import { ConfiguracaoAusente } from "@/lib/acao-segura";
 
 function required(name: string, value: string | undefined): string {
   if (!value) {
-    throw new Error(
+    throw new ConfiguracaoAusente(
       `Variável de ambiente ${name} não configurada. Veja o arquivo .env.example.`,
     );
   }

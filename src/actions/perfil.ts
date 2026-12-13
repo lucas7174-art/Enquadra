@@ -1,5 +1,6 @@
 "use server";
 
+import { protegido } from "@/lib/acao-segura";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sharp from "sharp";
@@ -11,6 +12,10 @@ const TAMANHO_MAX_LOGO = 4 * 1024 * 1024; // 4 MB
 const FORMATOS_LOGO = ["jpeg", "png", "webp"];
 
 export async function salvarPerfil(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("salvarPerfil", () => _salvarPerfil(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _salvarPerfil(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const bruto = {
     nome: String(fd.get("nome") ?? ""),
     whatsapp: String(fd.get("whatsapp") ?? ""),
@@ -31,6 +36,10 @@ export async function salvarPerfil(_: EstadoForm, fd: FormData): Promise<EstadoF
 }
 
 export async function enviarLogo(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("enviarLogo", () => _enviarLogo(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _enviarLogo(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const arquivo = fd.get("logo");
   if (!(arquivo instanceof File) || arquivo.size === 0) {
     return { erro: "Escolha uma imagem para enviar." };
@@ -78,6 +87,10 @@ export async function enviarLogo(_: EstadoForm, fd: FormData): Promise<EstadoFor
 }
 
 export async function removerLogo(): Promise<EstadoForm> {
+  return protegido("removerLogo", () => _removerLogo(), undefined);
+}
+
+async function _removerLogo(): Promise<EstadoForm> {
   const { supabase, user } = await exigirUsuario();
   const { data: atual } = await supabase.from("perfis").select("logo_path").eq("id", user.id).single();
   if (!atual?.logo_path) return {};
@@ -92,6 +105,10 @@ export async function removerLogo(): Promise<EstadoForm> {
 
 /** LGPD: o fotógrafo pode apagar a própria conta e todos os dados dela. */
 export async function excluirConta(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  return protegido("excluirConta", () => _excluirConta(_, fd), fd.get("email") ? { email: String(fd.get("email")) } : undefined);
+}
+
+async function _excluirConta(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   if (String(fd.get("confirmacao") ?? "").trim().toUpperCase() !== "EXCLUIR") {
     return { campos: { confirmacao: 'Digite EXCLUIR para confirmar.' } };
   }
