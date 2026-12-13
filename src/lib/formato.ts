@@ -96,7 +96,6 @@ export function cpfValido(cpf: string): boolean {
 
 export const STATUS = {
   agendado: { rotulo: "Agendado", classe: "bg-[#e7eef7] text-[#2c5282]" },
-  realizado: { rotulo: "Realizado", classe: "bg-[#fbf0d9] text-[#8a5a12]" },
   entregue: { rotulo: "Entregue", classe: "bg-sucesso-claro text-sucesso" },
 } as const;
 

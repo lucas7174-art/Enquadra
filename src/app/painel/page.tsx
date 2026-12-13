@@ -86,7 +86,7 @@ export default async function PainelPage({ searchParams }: PageProps<"/painel">)
         </section>
       ) : null}
 
-      <section className="grid grid-cols-3 gap-2 sm:gap-4">
+      <section className="grid grid-cols-2 gap-2 sm:gap-4">
         {LISTA_STATUS.map((s) => (
           <Link
             key={s}

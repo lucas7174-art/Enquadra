@@ -160,6 +160,6 @@ export const ensaioSchema = z.object({
     }
     return c;
   }),
-  status: z.enum(["agendado", "realizado", "entregue"], { error: "Status inválido." }),
+  status: z.enum(["agendado", "entregue"], { error: "Status inválido." }),
   observacoes: opcional(2000, "Máximo de 2.000 caracteres."),
 });

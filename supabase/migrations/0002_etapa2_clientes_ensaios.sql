@@ -36,7 +36,7 @@ create table if not exists public.ensaios (
   hora           time,
   local          text check (local is null or char_length(local) <= 200),
   valor_centavos bigint not null default 0 check (valor_centavos between 0 and 100000000),
-  status         text not null default 'agendado' check (status in ('agendado', 'realizado', 'entregue')),
+  status         text not null default 'agendado' check (status in ('agendado', 'entregue')),
   observacoes    text check (observacoes is null or char_length(observacoes) <= 2000),
   criado_em      timestamptz not null default now(),
   atualizado_em  timestamptz not null default now(),
@@ -52,6 +52,12 @@ drop trigger if exists ensaios_atualizado_em on public.ensaios;
 create trigger ensaios_atualizado_em
   before update on public.ensaios
   for each row execute function public.tocar_atualizado_em();
+
+-- Status possíveis: só "agendado" e "entregue".
+-- (Se este SQL já tinha sido rodado com "realizado", os ensaios assim voltam para "agendado".)
+update public.ensaios set status = 'agendado' where status not in ('agendado', 'entregue');
+alter table public.ensaios drop constraint if exists ensaios_status_check;
+alter table public.ensaios add constraint ensaios_status_check check (status in ('agendado', 'entregue'));
 
 -- ---------- Segurança por linha (RLS) ----------
 alter table public.clientes enable row level security;

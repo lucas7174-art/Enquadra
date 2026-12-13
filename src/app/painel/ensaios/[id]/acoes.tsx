@@ -20,7 +20,7 @@ export function AcoesEnsaio({ id, status }: { id: string; status: Status }) {
         <div className="mt-3">
           {estado.erro ? <Alerta tipo="erro">{estado.erro}</Alerta> : null}
         </div>
-        <form action={acao} className="mt-1 grid grid-cols-3 gap-2">
+        <form action={acao} className="mt-1 grid grid-cols-2 gap-2">
           <input type="hidden" name="id" value={id} />
           {LISTA_STATUS.map((s) => (
             <button

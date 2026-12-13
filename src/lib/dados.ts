@@ -83,10 +83,10 @@ export async function obterEnsaio(id: string): Promise<Ensaio | null> {
 export async function contarPorStatus(): Promise<Record<Status, number>> {
   const { supabase } = await exigirUsuario();
   const r = await Promise.all(
-    (["agendado", "realizado", "entregue"] as Status[]).map((s) =>
+    (["agendado", "entregue"] as Status[]).map((s) =>
       supabase.from("ensaios").select("id", { count: "exact", head: true }).eq("status", s),
     ),
   );
   if (r.some((x) => x.error)) falha("os números do painel");
-  return { agendado: r[0].count ?? 0, realizado: r[1].count ?? 0, entregue: r[2].count ?? 0 };
+  return { agendado: r[0].count ?? 0, entregue: r[1].count ?? 0 };
 }

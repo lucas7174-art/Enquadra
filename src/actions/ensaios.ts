@@ -43,7 +43,7 @@ export async function salvarEnsaio(_: EstadoForm, fd: FormData): Promise<EstadoF
 export async function mudarStatus(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   return protegido("mudarStatus", async () => {
     const id = String(fd.get("id") ?? "");
-    const status = z.enum(["agendado", "realizado", "entregue"]).safeParse(fd.get("status"));
+    const status = z.enum(["agendado", "entregue"]).safeParse(fd.get("status"));
     if (!z.uuid().safeParse(id).success || !status.success) return { erro: "Pedido inválido." };
     const { supabase } = await exigirUsuario();
     const { data, error } = await supabase.from("ensaios").update({ status: status.data }).eq("id", id).select("id");
