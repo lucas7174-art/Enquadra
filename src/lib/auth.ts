@@ -45,6 +45,9 @@ export const obterPerfil = cache(async (): Promise<Perfil> => {
 
 export function urlPublicaLogo(path: string | null): string | null {
   if (!path) return null;
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  let base = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+  try {
+    base = new URL(base).origin;
+  } catch {}
   return `${base}/storage/v1/object/public/logos/${path}`;
 }

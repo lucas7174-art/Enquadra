@@ -10,7 +10,11 @@ function comeca(path: string, rotas: string[]) {
 
 /** Renova a sessão do Supabase a cada navegação e protege as rotas do painel. */
 export async function updateSession(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const bruto = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  let url = bruto;
+  try {
+    url = bruto ? new URL(bruto).origin : bruto;
+  } catch {}
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
     return NextResponse.next({ request });
