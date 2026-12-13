@@ -28,7 +28,10 @@ export async function GET(request: NextRequest) {
   }
 
   if (!ok) {
-    return NextResponse.redirect(new URL("/entrar?erro=link-invalido", origin));
+    // Link aberto em outro navegador/aparelho: no cadastro, o e-mail já foi
+    // confirmado pelo Supabase antes de chegar aqui; só falta entrar.
+    const motivo = code && !searchParams.get("error_code") ? "outro-navegador" : "link-invalido";
+    return NextResponse.redirect(new URL(`/entrar?erro=${motivo}`, origin));
   }
 
   const destino = tipo === "recovery" ? "/redefinir-senha" : next;

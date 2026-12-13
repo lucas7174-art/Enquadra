@@ -8,6 +8,11 @@ const AVISOS: Record<string, { tipo: "erro" | "info"; texto: string }> = {
     tipo: "erro",
     texto: "Este link é inválido ou já expirou. Entre com sua senha ou peça um novo link.",
   },
+  "outro-navegador": {
+    tipo: "info",
+    texto:
+      "Se você estava confirmando o cadastro, seu e-mail já foi confirmado: é só entrar com sua senha. Se estava recuperando a senha, peça um novo link e abra-o no mesmo navegador em que fez o pedido.",
+  },
 };
 
 export default async function EntrarPage({ searchParams }: PageProps<"/entrar">) {
